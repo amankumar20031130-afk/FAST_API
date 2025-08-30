@@ -1,0 +1,79 @@
+1. > we use sqllite database because it is use in light weight and fast and used in light projects
+   >No server setup or installation is required
+   >The entire database stored in a single file
+
+   we use orm because it is flexible and widely used and begineer friendly
+
+
+
+2.  @app.get("/search")
+async def search_products(name: str):
+Backend Assignment 3
+ query = f"SELECT * FROM products WHERE name = '{name}'"
+ return database.execute(query)
+
+> the main issue of this code is in this line is unsafe because it directly inserts the user input name into the SQL query string. this can manipulate the query
+
+now we use fixed version
+from fastapi import FastAPI, Query
+from databases import Database
+
+app = FastAPI()
+database = Database("sqlite:///mydb.db")  # Replace with your actual DB URL
+
+@app.on_event("startup")
+async def startup():
+    await database.connect()
+
+@app.on_event("shutdown")
+async def shutdown():
+    await database.disconnect()
+
+@app.get("/search")
+async def search_products(name: str = Query(..., min_length=1)):
+    query = "SELECT * FROM products WHERE name = :name"
+    results = await database.fetch_all(query=query, values={"name": name})
+    return results
+this is the right way.
+
+
+3. GET API                        POST API
+:used for read data               :used for submit data
+:sent in url query link           :sent in request body
+:data is visible in url           :data is hidden from thew url
+:less secure for sensitivedata  :                  
+
+
+
+4. The mains reasons are
+>Lack of Pagination or Limiting
+>Inefficient Database Queries
+
+
+The solutions are -
+Add query parameters like page and limit
+Use Query Profiling Tools
+
+
+
+5. THE MAIN BUGS IN THIS CODE IS 
+ >Incorrect return type annotation
+ def get_products() -> List:
+
+ >Missing Pydantic model for product input
+ def create_product(product: dict):
+
+ >Dangerous usage of pop() in DELETE
+ products.pop(product_id)
+
+ >Improper indentation in update_stock
+ if product["id"] == product_id:
+product["stock"] = quantity
+return {"message": "Updated"}
+
+
+
+
+
+
+   
